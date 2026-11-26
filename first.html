@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GoviCare - ගොවි සත්කාර</title>
+  <meta name="theme-color" content="#2e7d32" />
+</head>
+
+<body>
+  <div id="app">
+
+   
+         SECTION 1: HEADER
+         
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🌿</span>
+        <div>
+          <h1>GoviCare</h1>
+          <p>ගොවි සත්කාර</p>
+        </div>
+      </div>
+      <button id="historyBtn" class="icon-btn">📋</button>
+    </header>
+
+    <main class="main">
+
+      
+           SECTION 2: HOME SCREEN (Upload + Camera)
+          
+      <section id="homeScreen" class="screen active">
+        <div class="hero">
+          <h2>ඔබේ බෝග රෝගය හඳුනා ගන්න</h2>
+          <p>කොළේ හෝ පළතුරේ ඡායාරූපයක් ගෙන AI මගින් රෝගය හඳුනාගෙන උපදෙස් ලබා ගන්න</p>
+        </div>
+
+        <div class="upload-card">
+          <!-- 2.1 Drag & Drop / Gallery upload -->
+          <div id="dropZone" class="drop-zone">
+            <div class="upload-icon">📷</div>
+            <p>ඡායාරූපය උඩුගත කරන්න</p>
+            <span>හෝ මෙතනට drag & drop කරන්න</span>
+            <input type="file" id="imageInput" accept="image/*" hidden />
+          </div>
+
+          <!-- 2.2 Live Camera button -->
+          <div id="cameraOptions">
+            <p class="or-divider">— හෝ —</p>
+            <button id="openCameraBtn" class="btn camera" type="button">📸 කැමරාව විවෘත කරන්න</button>
+          </div>
+
+          <!-- 2.3 Fallback (getUserMedia support නැත්නම් phone camera app එක) -->
+          <input type="file" id="cameraFallbackInput" accept="image/*" capture="environment" hidden />
+
+          <!-- 2.4 Preview -->
+          <img id="previewImage" class="preview-img" alt="Preview" />
+        </div>
+
+        <button id="analyzeBtn" class="btn primary" disabled>
+          <span>රෝගය හඳුනා ගන්න</span>
+        </button>
+
+        <div class="tips">
+          <h3>හොඳ ප්‍රතිඵල සඳහා</h3>
+          <ul>
+            <li>රෝගී කොළ හෝ කොටස පැහැදිලිව ඡායාරූප ගන්න</li>
+            <li>ස්වාභාවික ආලෝකය යටතේ ගන්න</li>
+            <li>එකවර එක රෝගයක් පමණක් පෙන්වන්න</li>
+          </ul>
+        </div>
+      </section>
