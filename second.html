@@ -1,0 +1,62 @@
+
+           SECTION 3: RESULT SCREEN
+          
+      <section id="resultScreen" class="screen">
+        <div class="result-card">
+          <div class="result-header">
+            <img id="resultImage" class="result-thumb" alt="Uploaded" />
+            <div>
+              <span id="confidenceBadge" class="badge">95% විශ්වාසය</span>
+              <h2 id="diseaseName">රෝගයේ නම</h2>
+              <p id="cropType">බෝග වර්ගය</p>
+            </div>
+          </div>
+          <div class="result-section">
+            <h3>🔍 රෝග විස්තරය</h3>
+            <p id="diseaseDesc"></p>
+          </div>
+          <div class="result-section">
+            <h3>💊 ප්‍රතිකාර උපදෙස්</h3>
+            <div id="treatment" class="treatment-box"></div>
+          </div>
+          <div class="result-section">
+            <h3>⚠️ ආරක්ෂාව</h3>
+            <p id="prevention"></p>
+          </div>
+          <div class="actions">
+            <button id="newScanBtn" class="btn primary">නව ස්කෑන්</button>
+            <button id="saveBtn" class="btn secondary">ඉතිහාසයට සුරකින්න</button>
+          </div>
+        </div>
+      </section>
+
+
+           SECTION 4: HISTORY SCREEN
+           
+      <section id="historyScreen" class="screen">
+        <h2 class="screen-title">මගේ ඉතිහාසය</h2>
+        <div id="historyList" class="history-list"></div>
+        <button id="clearHistoryBtn" class="btn danger small">සියල්ල මකන්න</button>
+      </section>
+    </main>
+
+ 
+         SECTION 5: BOTTOM NAVIGATION
+         
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-screen="homeScreen">
+        <span>🏠</span><small>මුල් පිටුව</small>
+      </button>
+      <button class="nav-item" data-screen="historyScreen">
+        <span>📋</span><small>ඉතිහාසය</small>
+      </button>
+    </nav>
+  </div>
+
+  
+       SECTION 6: LOADING OVERLAY
+      
+  <div id="loading" class="loading hidden">
+    <div class="spinner"></div>
+    <p>AI විශ්ලේෂණය කරමින්...</p>
+  </div>
