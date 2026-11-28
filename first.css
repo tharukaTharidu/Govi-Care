@@ -1,0 +1,31 @@
+/* ---------- 1. Base / Variables ---------- */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --primary: #2e7d32; --primary-dark: #1b5e20; --primary-light: #e8f5e9;
+  --accent: #ff9800; --danger: #c62828; --text: #212121; --text-light: #616161;
+  --bg: #f5f7f5; --card: #ffffff; --radius: 16px; --shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); min-height: 100vh;
+  max-width: 480px; margin: 0 auto; position: relative; overflow-x: hidden;
+}
+
+/* ---------- 2. Header ---------- */
+.header {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white; padding: 16px 20px; display: flex; justify-content: space-between;
+  align-items: center; position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 12px rgba(46,125,50,0.3);
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  font-size: 32px; background: rgba(255,255,255,0.2); width: 48px; height: 48px;
+  border-radius: 12px; display: flex; align-items: center; justify-content: center;
+}
+.logo h1 { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.logo p { font-size: 12px; opacity: 0.9; }
+.icon-btn {
+  background: rgba(255,255,255,0.2); border: none; width: 40px; height: 40px;
+  border-radius: 10px; font-size: 20px; cursor: pointer; color: white;
+}
