@@ -1,0 +1,78 @@
+/* ---------- 3. Layout / Screens ---------- */
+.main { padding: 20px 16px 90px; min-height: calc(100vh - 140px); }
+.screen { display: none; animation: fadeIn 0.3s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---------- 4. Home Screen ---------- */
+.hero { text-align: center; margin-bottom: 24px; }
+.hero h2 { font-size: 22px; color: var(--primary-dark); margin-bottom: 8px; }
+.hero p { color: var(--text-light); font-size: 14px; line-height: 1.5; }
+.upload-card {
+  background: var(--card); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); margin-bottom: 20px;
+}
+.drop-zone {
+  border: 2px dashed #a5d6a7; border-radius: 12px; padding: 36px 20px;
+  text-align: center; cursor: pointer; transition: all 0.2s; background: var(--primary-light);
+}
+.drop-zone:hover, .drop-zone.dragover { border-color: var(--primary); background: #c8e6c9; }
+.upload-icon { font-size: 48px; margin-bottom: 12px; }
+.drop-zone p { font-weight: 600; color: var(--primary-dark); margin-bottom: 4px; }
+.drop-zone span { font-size: 13px; color: var(--text-light); }
+.preview-img { display: none; width: 100%; max-height: 280px; object-fit: contain; border-radius: 12px; margin-top: 16px; }
+
+/* ---------- 5. Buttons ---------- */
+.btn {
+  width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px;
+  font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex;
+  align-items: center; justify-content: center; gap: 8px;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primary { background: var(--primary); color: white; box-shadow: 0 4px 14px rgba(46,125,50,0.35); }
+.btn.primary:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+.btn.secondary { background: white; color: var(--primary); border: 2px solid var(--primary); }
+.btn.danger { background: #ffebee; color: var(--danger); }
+.btn.small { padding: 10px; font-size: 14px; width: auto; margin: 16px auto 0; display: block; }
+.btn.camera { margin-top: 12px; background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(255,152,0,0.35); }
+.btn.camera:hover { filter: brightness(0.95); }
+.or-divider { text-align: center; color: var(--text-light); font-size: 13px; margin: 14px 0 0; }
+
+/* ---------- 6. Tips ---------- */
+.tips { margin-top: 28px; background: white; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.tips h3 { font-size: 15px; color: var(--primary-dark); margin-bottom: 10px; }
+.tips ul { padding-left: 18px; color: var(--text-light); font-size: 13px; line-height: 1.7; }
+
+/* ---------- 7. Result Screen ---------- */
+.result-card { background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.result-header { display: flex; gap: 16px; margin-bottom: 24px; align-items: flex-start; }
+.result-thumb { width: 90px; height: 90px; object-fit: cover; border-radius: 12px; border: 3px solid var(--primary-light); }
+.badge {
+  display: inline-block; background: var(--primary-light); color: var(--primary-dark);
+  font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; margin-bottom: 6px;
+}
+.result-header h2 { font-size: 20px; color: var(--primary-dark); margin-bottom: 2px; }
+.result-header p { font-size: 13px; color: var(--text-light); }
+.result-section { margin-bottom: 20px; }
+.result-section h3 { font-size: 15px; margin-bottom: 8px; color: var(--text); }
+.result-section p { font-size: 14px; line-height: 1.6; color: var(--text-light); }
+.treatment-box {
+  background: #fff8e1; border-left: 4px solid var(--accent); padding: 14px;
+  border-radius: 0 10px 10px 0; font-size: 14px; line-height: 1.6;
+  white-space: pre-wrap;
+}
+.actions { display: flex; gap: 12px; margin-top: 24px; }
+.actions .btn { flex: 1; }
+
+/* ---------- 8. History Screen ---------- */
+.screen-title { font-size: 20px; margin-bottom: 16px; color: var(--primary-dark); }
+.history-list { display: flex; flex-direction: column; gap: 12px; }
+.history-item {
+  background: white; border-radius: 12px; padding: 14px; display: flex; gap: 14px;
+  box-shadow: var(--shadow); cursor: pointer; transition: transform 0.15s;
+}
+.history-item:active { transform: scale(0.98); }
+.history-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+.history-item .info h4 { font-size: 15px; margin-bottom: 4px; }
+.history-item .info p { font-size: 12px; color: var(--text-light); }
+.empty-history { text-align: center; padding: 40px 20px; color: var(--text-light); }
