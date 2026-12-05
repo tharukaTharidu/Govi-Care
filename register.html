@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoviCare - Register</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f0f7f0;
+        }
+
+        .register-box {
+            width: 90%;
+            max-width: 420px;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #238636;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 6px;
+            background: #238636;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #196c2e;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        p {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-box">
+
+    <h2>🌱 GoviCare Registration</h2>
+
+    <form id="registerForm">
+
+        <input type="text"
+               name="full_name"
+               placeholder="Full Name"
+               required>
+
+        <input type="email"
+               name="email"
+               placeholder="Email Address"
+               required>
+
+        <input type="tel"
+               name="phone"
+               placeholder="Phone Number">
+
+        <input type="password"
+               name="password"
+               placeholder="Password (Minimum 8 characters)"
+               minlength="8"
+               required>
+
+        <input type="password"
+               name="confirm_password"
+               placeholder="Confirm Password"
+               minlength="8"
+               required>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <div id="message"></div>
+
+    <p>Already have an account? <a href="login.html">Login</a></p>
+
+</div>
+
+<script>
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        message.textContent = "Please wait...";
+
+        try {
+
+            const response = await fetch("register.php", {
+                method: "POST",
+                body: new FormData(form)
+            });
+
+            const result = await response.json();
+
+            message.textContent = result.message;
+
+            if (result.success) {
+                message.style.color = "green";
+                form.reset();
+            } else {
+                message.style.color = "red";
+            }
+
+        } catch (error) {
+
+            message.textContent = "Server connection failed.";
+            message.style.color = "red";
+
+        }
+
+    });
+</script>
+
+</body>
+</html>
