@@ -1,0 +1,17 @@
+# Python & Virtual Environment
+venv/
+__pycache__/
+*.py[cod]
+*.log
+
+# Firebase & Debug Logs
+.firebase/
+firebase-debug*.log
+
+# Local Uploads & Backups
+uploads/
+models_backup/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

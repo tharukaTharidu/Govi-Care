@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GoviCare - ගොවි සත්කාර</title>
+  <meta name="theme-color" content="#0b211a" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --ink: #0c2219;
+      --ink-soft: #647068;
+      --lime: #b8e62e;
+      --lime-soft: #eef8cc;
+      --pill-bg: #f1f3f1;
+      --surface: #ffffff;
+      --border: #e6ebe6;
+      --danger: #c62828;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #b8ce8e;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 410px;
+      min-height: calc(100vh - 28px);
+      background: #ffffff;
+      border-radius: 32px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(12, 34, 25, 0.22);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP HERO WITH SUNRISE FARM WALLPAPER (matches reference screen) */
+    .hero-header {
+      position: relative;
+      background: url("./assets/home-hero.jpg") center center / cover no-repeat;
+      padding: 16px 16px 18px;
+      border-radius: 0 0 26px 26px;
+      overflow: hidden;
+      color: #ffffff;
+    }
+
+    .hero-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 255, 255, 0.28) 28%,
+        rgba(10, 24, 15, 0.42) 56%,
+        rgba(8, 20, 12, 0.78) 100%
+      );
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #173626;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .greeting-text { min-width: 0; }
+    .greeting-text strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #132217;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 175px;
+    }
+    .greeting-text small {
+      display: block;
+      font-size: 11.5px;
+      color: #46574b;
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .glass-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #132217;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logout-pill {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #132217;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hero-title {
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.24;
+      color: #ffffff;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* GLASS INFO PANEL INSIDE HERO (matches Wheat Spike glass panel) */
+    .hero-glass-panel {
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: rgba(12, 26, 17, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 12px;
+    }
+
+    .panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .panel-crop {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .panel-crop-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .panel-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .panel-box {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 7px 8px;
+    }
+
+    .panel-box small {
+      display: block;
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 2px;
+    }
+
+    .panel-box strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* WHITE LOWER WORKSPACE (matches "My Field" crisp white bottom) */
+    .main {
+      padding: 18px 16px 100px;
+      flex: 1;
+      background: #ffffff;
+    }
+
+    .screen { display: none; animation: fadeIn 0.22s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .section-header h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-header span {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+
+    /* PILL CROP SELECTOR (matches All | Fruit | Grain | Vegetable) */
+    .crop-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .crop-pills::-webkit-scrollbar { display: none; }
+
+    .crop-pill {
+      flex: 1;
+      border: none;
+      background: var(--pill-bg);
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s, color 0.18s;
+      text-align: center;
+    }
+
+    .crop-pill.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    /* PHOTO CARD / DROP ZONE (matches bottom rounded image card in reference) */
+    .photo-card {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #f5f7f4;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .drop-zone {
+      padding: 28px 18px 26px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        linear-gradient(180deg, rgba(246, 249, 244, 0.92), rgba(237, 243, 234, 0.96));
+      transition: background 0.2s;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      background: #eaf2e5;
+    }
+
+    .card-top-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .top-pill-tag {
+      pointer-events: auto;
+      background: rgba(12, 34, 25, 0.72);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .cam-icon-circle {
+      pointer-events: auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(12, 34, 25, 0.12);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-size: 17px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .upload-icon-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      margin-top: 24px;
+      margin-bottom: 10px;
+    }
+
+    .drop-zone p {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .drop-zone span {
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .preview-wrap {
+      position: relative;
+      display: none;
+    }
+
+    .preview-img {
+      display: block;
+      width: 100%;
+      height: 235px;
+      object-fit: cover;
+    }
+
+    .change-photo-btn {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(12, 34, 25, 0.78);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .camera-bar {
+      padding: 0 14px 14px;
+      background: #f5f7f4;
+    }
+
+    /* BUTTONS */
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--ink); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { opacity: 0.92; }
+    .btn.secondary { background: var(--pill-bg); color: var(--ink); }
+    .btn.camera { background: #ffffff; color: var(--ink); border: 1px solid var(--border); padding: 11px 14px; font-size: 13.5px; }
+    .btn.danger { background: #ffebee; color: var(--danger); }
+    .btn.small { padding: 10px 20px; font-size: 13px; width: auto; margin: 16px auto 0; display: inline-flex; }
+
+    /* TIPS */
+    .tips {
+      margin-top: 16px;
+      background: #f7f9f6;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+    }
+
+    .tips h3 { font-size: 13.5px; color: var(--ink); margin-bottom: 6px; font-weight: 700; }
+    .tips ul { padding-left: 18px; color: var(--ink-soft); font-size: 12.5px; line-height: 1.65; }
+
+    /* SYMPTOM DIAGNOSIS */
+    .symptom-cta {
+      margin-top: 10px;
+      background: #f3f7f1;
+      color: var(--ink);
+      border: 1px solid #d7e2d3;
+      font-size: 13.5px;
+      padding: 12px 16px;
+    }
+
+    .q-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .q-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.55;
+      margin-bottom: 11px;
+      display: block;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-group.grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .chip-group.stack {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-chip {
+      border: 1px solid #dde4dc;
+      background: var(--pill-bg);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .chip-group.stack .choice-chip {
+      border-radius: 14px;
+      text-align: left;
+      padding: 11px 14px;
+    }
+
+    .choice-chip.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .suspect-card {
+      background: #f7faf5;
+      border: 1px solid #dce6d8;
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-top: 10px;
+    }
+
+    .suspect-card h4 { font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+    .suspect-card p { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+
+    .verify-box {
+      background: #fffbeb;
+      border-left: 3.5px solid #d97706;
+      padding: 10px 12px;
+      border-radius: 0 12px 12px 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #451a03;
+      margin-top: 8px;
+    }
+
+    .advisory-note {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: #f4f6f4;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    /* RESULT SCREEN */
+    .result-hero {
+      position: relative;
+      background: url("./assets/home-hero.jpg") center center / cover no-repeat;
+      border-radius: 24px;
+      padding: 16px;
+      color: #ffffff;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .result-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 26, 17, 0.72);
+    }
+
+    .result-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .result-thumb {
+      width: 82px;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .result-header h2 { font-size: 17.5px; color: #ffffff; line-height: 1.3; margin-bottom: 2px; }
+    .result-header p { font-size: 12px; color: rgba(255, 255, 255, 0.82); }
+
+    .insight-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 10px;
+    }
+
+    .insight-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 7px;
+    }
+
+    .insight-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--lime-soft);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .insight-head h3 { font-size: 14px; color: var(--ink); font-weight: 700; }
+    .insight-card p { font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); }
+
+    .treatment-box {
+      background: #f6faf3;
+      border-left: 3.5px solid #4d8a31;
+      padding: 11px 13px;
+      border-radius: 0 12px 12px 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    .actions .btn { flex: 1; font-size: 13.5px; padding: 13px 12px; }
+
+    /* HISTORY SCREEN */
+    .screen-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: var(--ink); }
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .history-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 15px;
+    }
+
+    .history-item .info h4 { font-size: 14.5px; color: var(--ink); margin-bottom: 3px; }
+    .history-item .info p { font-size: 12px; color: var(--ink-soft); }
+
+    .history-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--lime-soft);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .empty-history {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--ink-soft);
+      background: #f7f9f6;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+    }
+
+    .history-footer { text-align: center; }
+
+    /* FLOATING GLASS PILL BOTTOM NAV (matches reference screen bottom) */
+    .bottom-nav {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(34, 42, 32, 0.56);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      z-index: 100;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    .nav-item {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      cursor: pointer;
+      color: #ffffff;
+      font-size: 15px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-item small { font-size: 12px; font-weight: 600; }
+
+    .nav-item.active {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--ink);
+    }
+
+    /* TOAST & CONFIRM MODAL */
+    .toast {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { background: var(--danger); }
+
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 34, 25, 0.5);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 2100;
+    }
+
+    .confirm-overlay.active { display: flex; }
+
+    .confirm-box {
+      width: 100%;
+      max-width: 330px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24);
+      text-align: center;
+    }
+
+    .confirm-box h3 { font-size: 16.5px; color: var(--ink); margin-bottom: 7px; }
+    .confirm-box p { font-size: 13px; color: var(--ink-soft); margin-bottom: 16px; }
+    .confirm-actions { display: flex; gap: 10px; }
+    .confirm-actions .btn { padding: 11px; font-size: 13px; }
+
+    /* LOADING */
+    .loading {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .loading.hidden { display: none; }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #e4ece3;
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading p { color: var(--ink); font-weight: 700; font-size: 14px; }
+
+    /* CAMERA MODAL */
+    .camera-modal {
+      position: fixed;
+      inset: 0;
+      background: black;
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+    }
+
+    .camera-modal.active { display: flex; }
+    .camera-modal video { flex: 1; width: 100%; object-fit: cover; min-height: 0; }
+
+    .camera-controls {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    .shutter-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 5px solid white;
+      background: white;
+      box-shadow: inset 0 0 0 4px black;
+      cursor: pointer;
+    }
+
+    .cam-ctrl-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: none;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 440px) {
+      body { padding: 0; background: #ffffff; }
+      #app {
+        max-width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .bottom-nav { bottom: calc(14px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+
+<body>
+<div id="app">
+
+  <!-- TOP HERO BANNER WITH REAL SUNRISE FARM WALLPAPER -->
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="top-bar">
+        <div class="user-chip">
+          <div class="avatar" id="userAvatar">🌿</div>
+          <div class="greeting-text">
+            <strong id="userSubtitle">ආයුබෝවන්</strong>
+            <small>GoviCare • ගොවි සත්කාර</small>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button id="historyBtn" class="glass-circle" type="button" title="History" aria-label="History">📋</button>
+          <button id="logoutBtn" class="logout-pill" type="button">Logout</button>
+        </div>
+      </div>
+
+      <h1 class="hero-title">වගා රෝග<br>පරීක්ෂාව</h1>
+
+      <div class="hero-glass-panel">
+        <div class="panel-top">
+          <div class="panel-crop">
+            <span class="panel-crop-badge">🌱</span>
+            <span id="heroCropLabel">බෝගයක් තෝරන්න</span>
+          </div>
+          <span class="panel-status">සූදානම්</span>
+        </div>
+        <div class="panel-grid">
+          <div class="panel-box">
+            <small>බඩඉරිඟු</small>
+            <strong>Corn</strong>
+          </div>
+          <div class="panel-box">
+            <small>තක්කාලි</small>
+            <strong>Tomato</strong>
+          </div>
+          <div class="panel-box">
+            <small>වම්බටු</small>
+            <strong>Brinjal</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- HOME SCREEN -->
+    <section id="homeScreen" class="screen active">
+
+      <div class="section-header">
+        <h3>මගේ වගාව</h3>
+        <span>බෝග 3ක්</span>
+      </div>
+
+      <div class="crop-pills" role="group" aria-label="Crop selection">
+        <button type="button" class="crop-pill" data-crop="corn">🌽 බඩඉරිඟු</button>
+        <button type="button" class="crop-pill" data-crop="tomato">🍅 තක්කාලි</button>
+        <button type="button" class="crop-pill" data-crop="brinjal">🍆 වම්බටු</button>
+      </div>
+
+      <select id="cropSelect" hidden>
+        <option value="">-- බෝගය තෝරන්න --</option>
+        <option value="corn">බඩඉරිඟු (Corn)</option>
+        <option value="tomato">තක්කාලි (Tomato)</option>
+        <option value="brinjal">වම්බටු (Brinjal)</option>
+      </select>
+
+      <div class="photo-card">
+        <div class="card-top-badges">
+          <span class="top-pill-tag">🌿 පත්‍ර පරීක්ෂාව</span>
+          <button id="openCameraBtn" class="cam-icon-circle" type="button" title="කැමරාව විවෘත කරන්න" aria-label="Open camera">📸</button>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+          <div class="upload-icon-circle">📷</div>
+          <p>කොළේ ඡායාරූපය තෝරන්න</p>
+          <span>Gallery එකෙන් ගන්න හෝ මෙතනට දමන්න</span>
+          <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+
+        <div id="previewWrap" class="preview-wrap">
+          <img id="previewImage" class="preview-img" alt="Preview" />
+          <button id="changePhotoBtn" class="change-photo-btn" type="button">වෙනස් කරන්න</button>
+        </div>
+
+        <div id="cameraOptions" class="camera-bar">
+          <button id="openCameraFullBtn" class="btn camera" type="button">
+            📸 කැමරාවෙන් ඡායාරූපයක් ගන්න
+          </button>
+        </div>
+
+        <input type="file" id="cameraFallbackInput" accept="image/*" capture="environment" hidden />
+      </div>
+
+      <button id="analyzeBtn" class="btn primary" disabled type="button">
+        <span>රෝගය හඳුනා ගන්න</span>
+      </button>
+
+      <button id="openSymptomBtn" class="btn symptom-cta" type="button">
+        <span>🩺 ඡායාරූපයක් නැතිව ලක්ෂණ අනුව සොයන්න</span>
+      </button>
+
+      <div class="tips">
+        <h3>හොඳ ප්‍රතිඵලයක් සඳහා</h3>
+        <ul>
+          <li>රෝගී කොළය පැහැදිලිව පෙනෙන සේ ළඟින් ගන්න</li>
+          <li>හොඳ ආලෝකයක් ඇති විට ඡායාරූප ගන්න</li>
+          <li>එකවර එක් පත්‍රයක් පමණක් පෙන්වන්න</li>
+        </ul>
+      </div>
+
+    </section>
+
+    <!-- SYMPTOM DIAGNOSIS SCREEN (No Photo Needed - 60 Diseases) -->
+    <section id="symptomScreen" class="screen">
+      <div class="section-header">
+        <h3>🩺 ලක්ෂණ අනුව රෝග සෙවීම</h3>
+        <span>රෝග 60</span>
+      </div>
+
+      <div class="q-card">
+        <span class="q-title">1. ඔබේ වගාව තෝරන්න</span>
+        <div class="chip-group grid-3" data-group="symCrop">
+          <button type="button" class="choice-chip" data-val="corn">🌽 බඩඉරිඟු</button>
+          <button type="button" class="choice-chip" data-val="tomato">🍅 තක්කාලි</button>
+          <button type="button" class="choice-chip" data-val="brinjal">🍆 වම්බටු</button>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <span class="q-title">2. හානි වී ඇති කොටස කුමක්ද?</span>
+        <div class="chip-group" data-group="symPart">
+          <button type="button" class="choice-chip" data-val="leaf">🍃 කොළ</button>
+          <button type="button" class="choice-chip" data-val="stem">🌿 කඳ</button>
+          <button type="button" class="choice-chip" data-val="root">🌱 මුල්</button>
+          <button type="button" class="choice-chip" data-val="fruit">🍅 ගෙඩි / කරල්</button>
+          <button type="button" class="choice-chip" data-val="whole_plant">🪴 මුළු ශාකය</button>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <span class="q-title">3. පෙනෙන රෝග ලක්ෂණ තෝරන්න (කිහිපයක් තෝරාගත හැක)</span>
+        <div class="chip-group" data-group="symSigns" data-multi="true">
+          <button type="button" class="choice-chip" data-val="yellowing">කහ පැහැති වීම</button>
+          <button type="button" class="choice-chip" data-val="dark_spots">කළු / දුඹුරු පැල්ලම්</button>
+          <button type="button" class="choice-chip" data-val="white_powder">සුදු කුඩු / පුස්</button>
+          <button type="button" class="choice-chip" data-val="curling_stunted">කොළ හැකිළීම / කුඩා වීම</button>
+          <button type="button" class="choice-chip" data-val="wilting">මැලවීම</button>
+          <button type="button" class="choice-chip" data-val="rust_pustules">මලකඩ / තැඹිලි බිබිලි</button>
+          <button type="button" class="choice-chip" data-val="rot_ooze">කුණු වීම / තෙත් පැල්ලම්</button>
+          <button type="button" class="choice-chip" data-val="drying_blight">වියළී යාම / පිළිස්සුණු බව</button>
+          <button type="button" class="choice-chip" data-val="root_knots">මුල් ගැට / කුණු වීම</button>
+        </div>
+      </div>
+
+      <div class="q-card">
+        <span class="q-title">4. රෝගය පැතිරී ඇති ආකාරය</span>
+        <div class="chip-group stack" data-group="symSpread">
+          <button type="button" class="choice-chip" data-val="localized_leaf">එක් කොළයකින් / තැනකින් පටන් ගත්තා</button>
+          <button type="button" class="choice-chip" data-val="lower_to_upper">පහළ සිට ඉහළට පැතිරුණා</button>
+          <button type="button" class="choice-chip" data-val="rapid_whole_plant">මුළු ශාකයටම ඉක්මනින් පැතිරුණා</button>
+          <button type="button" class="choice-chip" data-val="scattered_field">වගා බිමේ තැන් තැන්වල පැතිරේ</button>
+        </div>
+      </div>
+
+      <button id="runSymptomBtn" class="btn primary" type="button">
+        <span>ලක්ෂණ පරීක්ෂා කරන්න</span>
+      </button>
+
+      <div id="symptomResults" style="margin-top:16px;"></div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="screen">
+      <div class="result-hero">
+        <div class="result-header">
+          <img id="resultImage" class="result-thumb" alt="Uploaded" />
+          <div>
+            <span id="confidenceBadge" class="badge">රෝගය සොයාගත්තා</span>
+            <h2 id="diseaseName">රෝගයේ නම</h2>
+            <p id="cropType">බෝග වර්ගය</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head">
+          <span class="insight-icon">🔍</span>
+          <h3>රෝග විස්තරය</h3>
+        </div>
+        <p id="diseaseDesc"></p>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head">
+          <span class="insight-icon">💊</span>
+          <h3>ප්‍රතිකාර උපදෙස්</h3>
+        </div>
+        <div id="treatment" class="treatment-box"></div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-head">
+          <span class="insight-icon">⚠️</span>
+          <h3>ආරක්ෂාව</h3>
+        </div>
+        <p id="prevention"></p>
+      </div>
+
+      <div class="actions">
+        <button id="newScanBtn" class="btn primary" type="button">නව ස්කෑන්</button>
+        <button id="saveBtn" class="btn secondary" type="button">ඉතිහාසයට සුරකින්න</button>
+      </div>
+    </section>
+
+    <!-- HISTORY SCREEN -->
+    <section id="historyScreen" class="screen">
+      <h2 class="screen-title">මගේ ඉතිහාසය</h2>
+      <div id="historyList" class="history-list"></div>
+      <div class="history-footer">
+        <button id="clearHistoryBtn" class="btn danger small" type="button">සියල්ල මකන්න</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-screen="homeScreen" type="button">
+      <span>🏠</span><small>මුල්</small>
+    </button>
+    <button class="nav-item" data-screen="symptomScreen" type="button">
+      <span>🩺</span><small>ලක්ෂණ</small>
+    </button>
+    <button class="nav-item" data-screen="historyScreen" type="button">
+      <span>📋</span><small>ඉතිහාසය</small>
+    </button>
+  </nav>
+
+</div>
+
+<!-- TOAST MESSAGE -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- IN-PAGE CONFIRM MODAL -->
+<div id="confirmModal" class="confirm-overlay" role="dialog" aria-modal="true">
+  <div class="confirm-box">
+    <h3>ඉතිහාසය මකන්නද?</h3>
+    <p>ඔබට සියලුම ස්කෑන් ඉතිහාසය මකා දැමීමට අවශ්‍යද?</p>
+    <div class="confirm-actions">
+      <button id="confirmCancelBtn" class="btn secondary" type="button">නැත</button>
+      <button id="confirmOkBtn" class="btn danger" type="button">ඔව්, මකන්න</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading" class="loading hidden">
+  <div class="spinner"></div>
+  <p>පරීක්ෂා කරමින් පවතී...</p>
+</div>
+
+<!-- CAMERA -->
+<div id="cameraModal" class="camera-modal">
+  <video id="cameraVideo" autoplay playsinline muted></video>
+  <canvas id="cameraCanvas" hidden></canvas>
+  <div class="camera-controls">
+    <button id="closeCameraBtn" class="cam-ctrl-btn" type="button">✕</button>
+    <button id="captureBtn" class="shutter-btn" type="button" aria-label="Capture"></button>
+    <button id="switchCameraBtn" class="cam-ctrl-btn" type="button">🔄</button>
+  </div>
+</div>
+
+<script type="module">
+  import {
+    auth,
+    onAuthStateChanged,
+    signOut,
+    saveScanToFirestore,
+    loadScansFromFirestore,
+    clearScansFromFirestore
+  } from "./firebase_client.js";
+  import { DISEASES_DATA } from "./diseases_data.js?v=3";
+  import { predictDisease } from "./tfjs_predict.js?v=3";
+  import { diagnoseBySymptoms } from "./symptom_diagnosis.js?v=1";
+
+  const CROP_LABELS = {
+    corn: "බඩඉරිඟු (Corn)",
+    tomato: "තක්කාලි (Tomato)",
+    brinjal: "වම්බටු (Brinjal)"
+  };
+
+  // ----------------------------------------
+  // 2. APPLICATION STATE & AUTH GUARD
+  // ----------------------------------------
+  let currentUser = null;
+  let currentImage = null;
+  let currentResult = null;
+  let currentFile = null;
+
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      window.location.href = "login.html";
+      return;
+    }
+    currentUser = user;
+    const subtitle = document.getElementById("userSubtitle");
+    const avatar = document.getElementById("userAvatar");
+    const name = user.displayName || user.email || "ගොවි මහතා";
+    if (subtitle) {
+      subtitle.textContent = "Hi, " + name;
+    }
+    if (avatar) {
+      if (user.photoURL) {
+        avatar.innerHTML = `<img src="${escapeHTML(user.photoURL)}" alt="User" referrerpolicy="no-referrer" />`;
+      } else {
+        avatar.textContent = name.charAt(0).toUpperCase();
+      }
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await signOut(auth);
+    window.location.href = "login.html";
+  });
+
+  // ----------------------------------------
+  // 3. ELEMENT REFERENCES
+  // ----------------------------------------
+  const dropZone = document.getElementById("dropZone");
+  const previewWrap = document.getElementById("previewWrap");
+  const imageInput = document.getElementById("imageInput");
+  const previewImage = document.getElementById("previewImage");
+  const analyzeBtn = document.getElementById("analyzeBtn");
+  const loading = document.getElementById("loading");
+  const historyList = document.getElementById("historyList");
+  const cameraOptions = document.getElementById("cameraOptions");
+  const cropSelect = document.getElementById("cropSelect");
+  const cropPills = document.querySelectorAll(".crop-pill");
+  const heroCropLabel = document.getElementById("heroCropLabel");
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+
+  function showToast(msg, isError = false) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.toggle("error", isError);
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove("show");
+    }, 3200);
+  }
+
+  cropPills.forEach(pill => {
+    pill.addEventListener("click", () => {
+      cropPills.forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      cropSelect.value = pill.dataset.crop;
+      if (heroCropLabel) {
+        heroCropLabel.textContent = CROP_LABELS[pill.dataset.crop] || "බෝගයක් තෝරන්න";
+      }
+      cropSelect.dispatchEvent(new Event("change"));
+    });
+  });
+
+  // ----------------------------------------
+  // 4. NAVIGATION
+  // ----------------------------------------
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.addEventListener("click", () => {
+      showScreen(btn.dataset.screen);
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  document.getElementById("historyBtn").addEventListener("click", () => {
+    showScreen("historyScreen");
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+    document.querySelector('[data-screen="historyScreen"]').classList.add("active");
+  });
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    if (id === "historyScreen") {
+      loadHistoryFromServer();
+    }
+  }
+
+  // ----------------------------------------
+  // 5. IMAGE UPLOAD
+  // ----------------------------------------
+  dropZone.addEventListener("click", () => imageInput.click());
+  document.getElementById("changePhotoBtn").addEventListener("click", () => imageInput.click());
+
+  dropZone.addEventListener("dragover", e => {
+    e.preventDefault();
+    dropZone.classList.add("dragover");
+  });
+
+  dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragover");
+  });
+
+  dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+
+    if (e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  imageInput.addEventListener("change", e => {
+    if (e.target.files[0]) {
+      handleFile(e.target.files[0]);
+    }
+  });
+
+  function handleFile(file) {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      showToast("කරුණාකර JPG, PNG හෝ WEBP ඡායාරූපයක් තෝරන්න.", true);
+      return;
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+      showToast("8MB ට අඩු ඡායාරූපයක් තෝරන්න.", true);
+      return;
+    }
+
+    currentFile = file;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      currentImage = e.target.result;
+      previewImage.src = currentImage;
+      previewWrap.style.display = "block";
+      dropZone.style.display = "none";
+      cameraOptions.style.display = "none";
+      updateAnalyzeButton();
+    };
+    reader.onerror = () => {
+      showToast("ඡායාරූපය කියවීමට නොහැකි වුණා.", true);
+      currentFile = null;
+      updateAnalyzeButton();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updateAnalyzeButton() {
+    analyzeBtn.disabled = !(currentFile && cropSelect.value);
+  }
+
+  cropSelect.addEventListener("change", updateAnalyzeButton);
+
+  // ----------------------------------------
+  // 6. CAMERA
+  // ----------------------------------------
+  const cameraModal = document.getElementById("cameraModal");
+  const cameraVideo = document.getElementById("cameraVideo");
+  const cameraCanvas = document.getElementById("cameraCanvas");
+  const cameraFallbackInput = document.getElementById("cameraFallbackInput");
+  const switchCameraBtn = document.getElementById("switchCameraBtn");
+
+  let cameraStream = null;
+  let facingMode = "environment";
+
+  async function startCamera() {
+    stopCamera();
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: facingMode },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: false
+      });
+      cameraVideo.srcObject = cameraStream;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cams = devices.filter(d => d.kind === "videoinput");
+        switchCameraBtn.style.visibility = cams.length > 1 ? "visible" : "hidden";
+      } catch (_) {}
+    } catch (err) {
+      console.error(err);
+      closeCamera();
+      if (err.name === "NotAllowedError") {
+        showToast("කැමරා අවසරය ලබා දෙන්න (Browser settings බලන්න).", true);
+      } else {
+        showToast("කැමරාව විවෘත කිරීමට නොහැකි වුණා.", true);
+      }
+    }
+  }
+
+  function stopCamera() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(t => t.stop());
+      cameraStream = null;
+    }
+    cameraVideo.srcObject = null;
+  }
+
+  function closeCamera() {
+    stopCamera();
+    cameraModal.classList.remove("active");
+  }
+
+  function triggerCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      cameraFallbackInput.click();
+      return;
+    }
+    cameraModal.classList.add("active");
+    startCamera();
+  }
+
+  document.getElementById("openCameraBtn").addEventListener("click", triggerCamera);
+  document.getElementById("openCameraFullBtn").addEventListener("click", triggerCamera);
+  document.getElementById("closeCameraBtn").addEventListener("click", closeCamera);
+
+  switchCameraBtn.addEventListener("click", () => {
+    facingMode = facingMode === "environment" ? "user" : "environment";
+    startCamera();
+  });
+
+  document.getElementById("captureBtn").addEventListener("click", () => {
+    if (!cameraVideo.videoWidth) return;
+    cameraCanvas.width = cameraVideo.videoWidth;
+    cameraCanvas.height = cameraVideo.videoHeight;
+    cameraCanvas.getContext("2d").drawImage(cameraVideo, 0, 0);
+
+    cameraCanvas.toBlob(blob => {
+      if (!blob) {
+        showToast("ඡායාරූපය ලබා ගැනීමට නොහැකි වුණා.", true);
+        return;
+      }
+      const file = new File([blob], "camera_" + Date.now() + ".jpg", { type: "image/jpeg" });
+      closeCamera();
+      handleFile(file);
+    }, "image/jpeg", 0.9);
+  });
+
+  cameraFallbackInput.addEventListener("change", e => {
+    if (e.target.files[0]) {
+      handleFile(e.target.files[0]);
+    }
+  });
+
+  // ----------------------------------------
+  // 7. AI ANALYSIS (TENSORFLOW.JS + FIRESTORE)
+  // ----------------------------------------
+  analyzeBtn.addEventListener("click", async () => {
+    if (!currentFile || !currentImage) {
+      showToast("කරුණාකර පළමුව ඡායාරූපයක් තෝරන්න.", true);
+      return;
+    }
+    if (!cropSelect.value) {
+      showToast("කරුණාකර බෝගය තෝරන්න.", true);
+      return;
+    }
+
+    loading.classList.remove("hidden");
+    analyzeBtn.disabled = true;
+
+    const selectedCrop = cropSelect.value;
+
+    try {
+      const data = await predictDisease(selectedCrop, currentImage);
+      const cropLabel = CROP_LABELS[selectedCrop] || selectedCrop;
+      const badgeEl = document.getElementById("confidenceBadge");
+
+      document.getElementById("resultImage").src = currentImage;
+
+      if (data.is_unknown) {
+        badgeEl.textContent = "නිශ්චිතව හඳුනාගත නොහැක";
+        badgeEl.style.background = "#fde68a";
+        badgeEl.style.color = "#78350f";
+
+        document.getElementById("diseaseName").textContent = "රෝගය නිශ්චිතව හඳුනාගත නොහැක";
+        document.getElementById("cropType").textContent = "බෝග: " + cropLabel;
+        document.getElementById("diseaseDesc").textContent =
+          "මේ ඡායාරූපයෙන් රෝගය හරියටම හඳුනාගන්න බැරි වුණා. ඡායාරූපය අපැහැදිලි වීම හෝ වෙනත් රෝගයක් වීම නිසා විය හැකියි.";
+        document.getElementById("treatment").textContent =
+          "1. හොඳ ආලෝකයක් යටතේ කොළේ පැහැදිලි ඡායාරූපයක් නැවත ගන්න.\n2. කඳ, මුල් හෝ ගෙඩි වල ගැටළුවක් නම් '🩺 ලක්ෂණ' කොටසට ගොස් රෝග ලක්ෂණ තෝරා බලන්න.";
+        document.getElementById("prevention").textContent =
+          "සැකයක් ඇත්නම් ප්‍රාදේශීය කෘෂිකර්ම උපදේශක මහතෙකුගෙන් අසා තහවුරු කරගන්න.";
+        showScreen("resultScreen");
+        return;
+      }
+
+      const info = DISEASES_DATA[selectedCrop]?.[data.disease_name] || {};
+      const displayName = info.display_name || data.disease_name;
+      const confidence = Math.round(Number(data.confidence) || 0);
+
+      currentResult = {
+        disease_name: displayName,
+        confidence,
+        crop: cropLabel,
+        description: info.description || "විස්තර ලබා ගත නොහැක.",
+        treatment: info.treatment || "ප්‍රතිකාර තොරතුරු ලබා ගත නොහැක.",
+        prevention: info.prevention || "ආරක්ෂණ තොරතුරු ලබා ගත නොහැක."
+      };
+
+      badgeEl.textContent = "රෝගය සොයාගත්තා";
+      badgeEl.style.background = "var(--lime)";
+      badgeEl.style.color = "var(--ink)";
+      document.getElementById("diseaseName").textContent = displayName;
+      document.getElementById("cropType").textContent = "බෝග: " + cropLabel;
+      document.getElementById("diseaseDesc").textContent = currentResult.description;
+      document.getElementById("treatment").textContent = currentResult.treatment;
+      document.getElementById("prevention").textContent = currentResult.prevention;
+
+      if (currentUser) {
+        try {
+          await saveScanToFirestore(currentUser.uid, currentResult);
+        } catch (fsErr) {
+          console.warn("Firestore save warning:", fsErr);
+        }
+      }
+
+      showScreen("resultScreen");
+    } catch (err) {
+      console.error("Analysis error:", err);
+      showToast("විශ්ලේෂණය අසාර්ථකයි! නැවත උත්සාහ කරන්න.", true);
+    } finally {
+      loading.classList.add("hidden");
+      updateAnalyzeButton();
+    }
+  });
+
+  // ----------------------------------------
+  // 8. NEW SCAN / RESET
+  // ----------------------------------------
+  document.getElementById("newScanBtn").addEventListener("click", () => {
+    currentImage = null;
+    currentResult = null;
+    currentFile = null;
+
+    previewImage.src = "";
+    previewWrap.style.display = "none";
+    dropZone.style.display = "flex";
+    cameraOptions.style.display = "block";
+    imageInput.value = "";
+    cameraFallbackInput.value = "";
+    cropSelect.value = "";
+    cropPills.forEach(p => p.classList.remove("active"));
+    if (heroCropLabel) heroCropLabel.textContent = "බෝගයක් තෝරන්න";
+    analyzeBtn.disabled = true;
+
+    showScreen("homeScreen");
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+    document.querySelector('[data-screen="homeScreen"]').classList.add("active");
+  });
+
+  // ----------------------------------------
+  // 9. SAVE BUTTON
+  // ----------------------------------------
+  document.getElementById("saveBtn").addEventListener("click", () => {
+    showToast("ඉතිහාසයට සුරකින ලදී!");
+  });
+
+  // ----------------------------------------
+  // 10. HISTORY (FIRESTORE)
+  // ----------------------------------------
+  async function loadHistoryFromServer() {
+    if (!currentUser) return;
+
+    historyList.innerHTML =
+      '<div class="empty-history"><p>History ලබා ගනිමින්...</p></div>';
+
+    try {
+      const scans = await loadScansFromFirestore(currentUser.uid);
+
+      if (scans.length > 0) {
+        historyList.innerHTML = scans.map(item => {
+          const diseaseName = escapeHTML(item.disease_name || "");
+          const cropName = escapeHTML(item.crop || "");
+          const createdAt = escapeHTML(
+            item.created_at_iso ? new Date(item.created_at_iso).toLocaleString() : ""
+          );
+
+          return `
+            <div class="history-item">
+              <div class="info">
+                <h4>${diseaseName}</h4>
+                <p>${cropName} • ${createdAt}</p>
+                <span class="history-pill">රෝගය සොයාගත්තා</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        historyList.innerHTML = `
+          <div class="empty-history">
+            <p style="font-size:40px;margin-bottom:12px">📭</p>
+            <p>තවම කිසිදු ස්කෑන් එකක් නැත</p>
+          </div>
+        `;
+      }
+    } catch (err) {
+      console.error("History error:", err);
+      historyList.innerHTML = `
+        <div class="empty-history">
+          <p>ඉතිහාසය ලබා ගැනීමට නොහැකි වුණා. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.</p>
+        </div>
+      `;
+    }
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  // ----------------------------------------
+  // 11. CLEAR HISTORY (IN-PAGE CONFIRM)
+  // ----------------------------------------
+  const confirmModal = document.getElementById("confirmModal");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+  const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+  document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+    if (!currentUser) return;
+    confirmModal.classList.add("active");
+  });
+
+  confirmCancelBtn.addEventListener("click", () => {
+    confirmModal.classList.remove("active");
+  });
+
+  confirmOkBtn.addEventListener("click", async () => {
+    confirmModal.classList.remove("active");
+    if (!currentUser) return;
+    try {
+      await clearScansFromFirestore(currentUser.uid);
+      showToast("ඉතිහාසය සාර්ථකව මකා දැමුවා!");
+      loadHistoryFromServer();
+    } catch (error) {
+      console.error(error);
+      showToast("ඉතිහාසය මකා දැමීමට නොහැකි වුණා!", true);
+    }
+  });
+
+  // ----------------------------------------
+  // 12. SYMPTOM DIAGNOSIS (60 DISEASES, NO PHOTO NEEDED)
+  // ----------------------------------------
+  const symptomState = {
+    symCrop: "",
+    symPart: "",
+    symSigns: [],
+    symSpread: ""
+  };
+
+  document.getElementById("openSymptomBtn").addEventListener("click", () => {
+    showScreen("symptomScreen");
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+    document.querySelector('[data-screen="symptomScreen"]').classList.add("active");
+  });
+
+  document.querySelectorAll(".chip-group").forEach(group => {
+    const groupName = group.dataset.group;
+    const isMulti = group.dataset.multi === "true";
+
+    group.querySelectorAll(".choice-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const val = chip.dataset.val;
+        if (isMulti) {
+          chip.classList.toggle("active");
+          const list = symptomState[groupName];
+          const idx = list.indexOf(val);
+          if (idx >= 0) list.splice(idx, 1);
+          else list.push(val);
+        } else {
+          group.querySelectorAll(".choice-chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          symptomState[groupName] = val;
+        }
+      });
+    });
+  });
+
+  document.getElementById("runSymptomBtn").addEventListener("click", async () => {
+    if (!symptomState.symCrop) {
+      showToast("කරුණාකර ප්‍රශ්නය 01 හි බෝගය තෝරන්න.", true);
+      return;
+    }
+    if (!symptomState.symPart || symptomState.symSigns.length === 0) {
+      showToast("කරුණාකර හානි වූ කොටස සහ ලක්ෂණ තෝරන්න.", true);
+      return;
+    }
+
+    const matches = diagnoseBySymptoms({
+      crop: symptomState.symCrop,
+      part: symptomState.symPart,
+      symptoms: symptomState.symSigns,
+      spread: symptomState.symSpread
+    });
+
+    const resultsEl = document.getElementById("symptomResults");
+    if (!matches.length) {
+      resultsEl.innerHTML = `<div class="empty-history"><p>ගැළපෙන රෝගයක් සොයාගත නොහැකි විය.</p></div>`;
+      return;
+    }
+
+    const top = matches[0];
+    const others = matches.slice(1);
+    const cropLabel = CROP_LABELS[symptomState.symCrop] || symptomState.symCrop;
+
+    resultsEl.innerHTML = `
+      <div class="insight-card" style="border-color:#c8dec0;">
+        <span class="badge" style="margin-bottom:8px;">වඩාත් ගැළපෙන රෝගය</span>
+        <h3 style="font-size:16px;color:var(--ink);margin-bottom:4px;">${escapeHTML(top.name)}</h3>
+        <p style="font-size:12px;margin-bottom:10px;">බෝග: ${escapeHTML(cropLabel)}</p>
+        <p>${escapeHTML(top.description)}</p>
+        <div class="verify-box">
+          <strong>🔎 තවත් තහවුරු කරගත යුතු ලක්ෂණ:</strong><br>
+          ${escapeHTML(top.verify)}
+        </div>
+        <div class="treatment-box" style="margin-top:10px;"><strong>💊 ප්‍රතිකාර:</strong>\n${escapeHTML(top.treatment)}</div>
+        <p style="margin-top:10px;"><strong>⚠️ ආරක්ෂාව:</strong> ${escapeHTML(top.prevention)}</p>
+      </div>
+
+      ${others.length ? `
+        <div class="insight-card">
+          <div class="insight-head">
+            <span class="insight-icon">📌</span>
+            <h3>වෙනත් සැක සහිත රෝග</h3>
+          </div>
+          ${others.map(o => `
+            <div class="suspect-card">
+              <h4>${escapeHTML(o.name)}</h4>
+              <p>${escapeHTML(o.verify)}</p>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+
+      <div class="advisory-note">
+        සටහන: ඔබ තෝරාදුන් ලක්ෂණ අනුව මෙම ප්‍රතිඵලය පෙන්වයි. බෙහෙත් යෙදීමට පෙර සැකයක් ඇත්නම් කෘෂිකර්ම උපදේශක මහතෙකුගෙන් විමසන්න.
+      </div>
+    `;
+
+    if (currentUser) {
+      try {
+        await saveScanToFirestore(currentUser.uid, {
+          disease_name: top.name + " (ලක්ෂණ පරීක්ෂාව)",
+          confidence: top.matchPercent,
+          crop: cropLabel,
+          description: top.description,
+          treatment: top.treatment,
+          prevention: top.prevention
+        });
+      } catch (e) {
+        console.warn("Symptom save warning:", e);
+      }
+    }
+
+    resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+</script>
+</body>
+</html>

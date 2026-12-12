@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GoviCare - Login</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.28), transparent 42%),
+                #b8ce8e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .phone-frame {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            min-height: 730px;
+            border-radius: 34px;
+            overflow: hidden;
+            background: url("./assets/login-bg.jpg") center center / cover no-repeat;
+            box-shadow: 0 26px 60px rgba(15, 41, 28, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .phone-frame::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.94) 0%,
+                rgba(255, 255, 255, 0.72) 20%,
+                rgba(255, 255, 255, 0.0) 44%,
+                rgba(8, 22, 14, 0.25) 68%,
+                rgba(6, 18, 11, 0.76) 100%
+            );
+            pointer-events: none;
+        }
+
+        /* TOP HERO COPY (matches reference splash top) */
+        .top-content {
+            position: relative;
+            z-index: 2;
+            padding: 28px 24px 0;
+        }
+
+        .leaf-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1.5px solid #4e8c3a;
+            background: rgba(255, 255, 255, 0.85);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            font-size: 16px;
+        }
+
+        .headline {
+            font-size: 28px;
+            font-weight: 600;
+            line-height: 1.22;
+            color: #132217;
+            letter-spacing: -0.4px;
+            margin-bottom: 10px;
+        }
+
+        .inline-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 26px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #1b432d, #3a7549);
+            color: #b8e62e;
+            font-size: 14px;
+            vertical-align: middle;
+            margin: 0 3px;
+            box-shadow: 0 4px 10px rgba(15, 41, 28, 0.2);
+        }
+
+        .subtext {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #46584b;
+            max-width: 290px;
+        }
+
+        /* BOTTOM GLASS CONTROLS (matches reference bottom bar) */
+        .bottom-content {
+            position: relative;
+            z-index: 2;
+            padding: 18px 20px 24px;
+        }
+
+        .glass-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .glass-input {
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(14, 34, 22, 0.56);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .glass-input::placeholder {
+            color: rgba(255, 255, 255, 0.72);
+        }
+
+        .glass-input:focus {
+            border-color: #b8e62e;
+            background: rgba(14, 34, 22, 0.75);
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 6px 4px;
+            font-size: 12.5px;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .remember-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+        }
+
+        .remember-row input {
+            width: 15px;
+            height: 15px;
+            accent-color: #b8e62e;
+            cursor: pointer;
+        }
+
+        .register-link {
+            color: #d7f96d;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .action-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .google-circle-btn {
+            flex-shrink: 0;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(16, 36, 24, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.2s;
+        }
+
+        .google-circle-btn:hover:not(:disabled) {
+            background: rgba(25, 56, 37, 0.85);
+            transform: translateY(-1px);
+        }
+
+        .get-started-btn {
+            flex: 1;
+            height: 52px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(20, 48, 32, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .get-started-btn:hover:not(:disabled) {
+            background: rgba(29, 72, 47, 0.88);
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            min-height: 18px;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        @media (max-width: 440px) {
+            body { padding: 0; background: #0b2116; }
+            .phone-frame {
+                max-width: 100%;
+                min-height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="phone-frame">
+    <div class="top-content">
+        <div class="leaf-logo" aria-hidden="true">🌱</div>
+        <h1 class="headline">
+            GoviCare <span class="inline-pill" aria-hidden="true">🌿</span> Solution<br>
+            Modern Agriculture
+        </h1>
+        <p class="subtext">
+            ඔබේ වගාවේ රෝග ඉක්මනින් හඳුනාගෙන නිවැරදි ප්‍රතිකාර ලබාගන්න.
+        </p>
+    </div>
+
+    <div class="bottom-content">
+        <form id="loginForm" class="glass-form">
+            <input class="glass-input" type="email" name="email" placeholder="Email Address" required>
+            <input class="glass-input" type="password" name="password" placeholder="Password" required>
+
+            <div class="meta-row">
+                <label class="remember-row">
+                    <input type="checkbox" name="remember" value="1" checked>
+                    Remember Me
+                </label>
+                <a class="register-link" href="register.html">Create Account</a>
+            </div>
+
+            <div class="action-bar">
+                <button type="button" id="googleLoginBtn" class="google-circle-btn" title="Continue with Google" aria-label="Continue with Google">
+                    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                    </svg>
+                </button>
+                <button type="submit" id="loginButton" class="get-started-btn">
+                    Login
+                </button>
+            </div>
+        </form>
+
+        <div id="message"></div>
+    </div>
+</div>
+
+<script type="module">
+import {
+    auth,
+    loginWithEmail,
+    loginWithGoogle,
+    onAuthStateChanged
+} from "./firebase_client.js";
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+const googleBtn = document.getElementById("googleLoginBtn");
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        window.location.href = "index.html";
+    }
+});
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = form.email.value.trim();
+    const password = form.password.value;
+    const remember = form.remember.checked;
+
+    message.textContent = "Please wait...";
+    message.style.color = "#ffffff";
+    loginButton.disabled = true;
+
+    try {
+        await loginWithEmail(email, password, remember);
+        message.textContent = "Login successful";
+        message.style.color = "#b8e62e";
+        window.location.href = "index.html";
+    } catch (error) {
+        console.error(error);
+        message.textContent = "Invalid email or password.";
+        message.style.color = "#ffb4ab";
+        loginButton.disabled = false;
+    }
+});
+
+googleBtn.addEventListener("click", async () => {
+    const remember = form.remember.checked;
+    message.textContent = "Connecting to Google...";
+    message.style.color = "#ffffff";
+    googleBtn.disabled = true;
+
+    try {
+        await loginWithGoogle(remember);
+        message.textContent = "Google login successful";
+        message.style.color = "#b8e62e";
+        window.location.href = "index.html";
+    } catch (error) {
+        console.error(error);
+        message.textContent =
+            error?.code === "auth/popup-closed-by-user"
+                ? "Google sign-in was cancelled."
+                : "Google sign-in failed. Please try again.";
+        message.style.color = "#ffb4ab";
+        googleBtn.disabled = false;
+    }
+});
+</script>
+</body>
+</html>

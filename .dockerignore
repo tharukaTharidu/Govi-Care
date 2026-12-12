@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+uploads/
+public/
+*.php
+*.html
+*.js
+*.sql
+.git/
+.firebaserc
+firebase.json
+firestore.rules
